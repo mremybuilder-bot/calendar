@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Calendar</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: #f4f4f4;
+    }
+    .calendar {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        width: 300px;
+    }
+    .calendar header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .calendar header button {
+        background: #007BFF;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .calendar header button:hover {
+        background: #0056b3;
+    }
+    .calendar table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    .calendar th {
+        background: #007BFF;
+        color: white;
+        padding: 5px;
+    }
+    .calendar td {
+        text-align: center;
+        padding: 8px;
+        cursor: pointer;
+    }
+    .calendar td:hover {
+        background: #e0e0e0;
+    }
+    .today {
+        background: #ffcc00;
+        border-radius: 50%;
+    }
+</style>
+</head>
+<body>
+
+<div class="calendar">
+    <header>
+        <button id="prev">&#8592;</button>
+        <h2 id="month-year"></h2>
+        <button id="next">&#8594;</button>
+    </header>
+    <table>
+        <thead>
+            <tr>
+                <th>Sun</th>
+                <th>Mon</th>
+                <th>Tue</th>
+                <th>Wed</th>
+                <th>Thu</th>
+                <th>Fri</th>
+                <th>Sat</th>
+            </tr>
+        </thead>
+        <tbody id="calendar-body"></tbody>
+    </table>
+</div>
+<script>
+    const monthYear = document.getElementById("month-year");
+    const calendarBody = document.getElementById("calendar-body");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    let today = new Date();
+    let currentMonth = today.getMonth();
+    let currentYear = today.getFullYear();
+    const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+    function renderCalendar(month, year) {
+        calendarBody.innerHTML = "";
+        monthYear.textContent = `${months[month]} ${year}`;
+        let firstDay = new Date(year, month, 1).getDay();
+        let daysInMonth = new Date(year, month + 1, 0).getDate();
+        let date = 1;
+        for (let i = 0; i < 6; i++) {
+            let row = document.createElement("tr");
+            for (let j = 0; j < 7; j++) {
+                let cell = document.createElement("td");
+                if (i === 0 && j < firstDay) {
+                    cell.textContent = "";
+                } else if (date > daysInMonth) {
+                    break;
+                } else {
+                    cell.textContent = date;
+                    if (
+                        date === today.getDate() &&
+                        month === today.getMonth() &&
+                        year === today.getFullYear()
+                    ) {
+                        cell.classList.add("today");
+                    }
+                    date++;
+                }
+                row.appendChild(cell);
+            }
+            calendarBody.appendChild(row);
+        }
+    }
+    prevBtn.addEventListener("click", () => {
+        currentMonth--;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        }
+        renderCalendar(currentMonth, currentYear);
+    });
+    nextBtn.addEventListener("click", () => {
+        currentMonth++;
+        if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        renderCalendar(currentMonth, currentYear);
+    });
+    renderCalendar(currentMonth, currentYear);
+</script>
+</body>
+</html>
